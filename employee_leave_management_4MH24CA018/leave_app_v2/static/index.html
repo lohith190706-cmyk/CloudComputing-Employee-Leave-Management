@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud-Based Employee Leave Management</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #1e3a8a;
+      --accent: #2563eb;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 18px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1d4ed8);
+      color: #ffffff;
+      padding: 18px 24px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+    .tag { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+    header h1 { font-size: 1.4rem; font-weight: 700; margin-top: 2px; }
+    header p { font-size: 0.86rem; opacity: 0.9; }
+    .student-badge {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      text-align: right;
+    }
+    .alert {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+    .alert.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .alert.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+    .kpi .lbl { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .kpi .val { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .card-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-hdr h2 { font-size: 1.02rem; color: var(--primary); }
+    .pill {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .fg { display: flex; flex-direction: column; gap: 4px; }
+    .fg.full { grid-column: 1 / -1; }
+    label { font-size: 0.8rem; font-weight: 600; color: #334155; }
+    input, select, textarea {
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-approve { background: #15803d; color: #fff; padding: 5px 10px; font-size: 0.78rem; }
+    .btn-reject { background: #b91c1c; color: #fff; padding: 5px 10px; font-size: 0.78rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: #475569; font-weight: 700; font-size: 0.76rem; text-transform: uppercase; }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-Pending { background: #fef3c7; color: #92400e; }
+    .badge-Approved { background: #dcfce7; color: #166534; }
+    .badge-Rejected { background: #fee2e2; color: #991b1b; }
+    .actions { display: flex; gap: 6px; align-items: center; }
+    .remark-box { width: 120px; padding: 4px 7px; font-size: 0.78rem; }
+    .empty { color: var(--muted); font-style: italic; font-size: 0.86rem; padding: 8px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="tag">Cloud-Based Web Application (Ubuntu VM)</div>
+        <h1>Cloud-Based Employee Leave Management</h1>
+        <p>Manages fictional employees, leave submissions, and approval/rejection workflows with SQLite persistence.</p>
+      </div>
+      <div class="student-badge">
+        <strong>18. H. LOHITH</strong><br />
+        USN: 4MH24CA018
+      </div>
+    </header>
+
+    <div id="alertBox" class="alert"></div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="lbl">Total Requests</div><div class="val" id="kpiTotal">0</div></div>
+      <div class="kpi"><div class="lbl">Pending</div><div class="val" id="kpiPending">0</div></div>
+      <div class="kpi"><div class="lbl">Approved</div><div class="val" id="kpiApproved">0</div></div>
+      <div class="kpi"><div class="lbl">Rejected</div><div class="val" id="kpiRejected">0</div></div>
+    </div>
+
+    <div class="grid-two">
+      <section class="card">
+        <div class="card-hdr">
+          <h2>1. Leave Request Form</h2>
+          <span class="pill">Submit Request</span>
+        </div>
+        <form id="leaveForm" class="form-grid">
+          <div class="fg full">
+            <label for="employee_id">Select Employee</label>
+            <select id="employee_id" required></select>
+          </div>
+          <div class="fg">
+            <label for="leave_type">Leave Type</label>
+            <select id="leave_type">
+              <option value="Casual Leave">Casual Leave</option>
+              <option value="Sick Leave">Sick Leave</option>
+              <option value="Earned Leave">Earned Leave</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label for="days_preview">Duration</label>
+            <input type="text" id="days_preview" value="2 day(s)" readonly style="background:#f8fafc;" />
+          </div>
+          <div class="fg">
+            <label for="start_date">Start Date</label>
+            <input type="date" id="start_date" value="2026-12-15" required />
+          </div>
+          <div class="fg">
+            <label for="end_date">End Date</label>
+            <input type="date" id="end_date" value="2026-12-16" required />
+          </div>
+          <div class="fg full">
+            <label for="reason">Reason for Leave</label>
+            <input type="text" id="reason" placeholder="Enter reason for leave..." required />
+          </div>
+          <div class="fg full">
+            <button type="submit" id="submitLeaveBtn" class="btn btn-primary">Submit Leave Request</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-hdr">
+          <h2>2. Fictional Employee Directory</h2>
+          <span class="pill">SQLite Persisted</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Code</th><th>Name</th><th>Department</th><th>Balance</th></tr>
+          </thead>
+          <tbody id="empTableBody"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-hdr">
+        <h2>3. Pending Leave Requests (Approval / Rejection Queue)</h2>
+        <span class="pill" id="pendingPill">0 Pending</span>
+      </div>
+      <div id="pendingContainer"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-hdr">
+        <h2>4. Final Leave Status List</h2>
+        <span class="pill">All Requests</span>
+      </div>
+      <div id="allContainer"></div>
+    </section>
+  </div>
+
+  <script>
+    const alertBox = document.getElementById("alertBox");
+    function showAlert(msg, isErr = false) {
+      alertBox.textContent = msg;
+      alertBox.className = "alert " + (isErr ? "err" : "ok");
+    }
+
+    function updateDaysPreview() {
+      const s = document.getElementById("start_date").value;
+      const e = document.getElementById("end_date").value;
+      if (s && e) {
+        const diff = Math.round((new Date(e) - new Date(s)) / 86400000) + 1;
+        document.getElementById("days_preview").value = diff > 0 ? diff + " day(s)" : "Invalid";
+      }
+    }
+    document.getElementById("start_date").addEventListener("change", updateDaysPreview);
+    document.getElementById("end_date").addEventListener("change", updateDaysPreview);
+
+    async function loadState() {
+      const res = await fetch("/api/state");
+      const data = await res.json();
+      const emps = data.employees;
+      const reqs = data.requests;
+
+      const sel = document.getElementById("employee_id");
+      const prevVal = sel.value;
+      sel.innerHTML = emps.map(e => `<option value="${e.id}">${e.emp_code} - ${e.name} (${e.department} | Bal: ${e.leave_balance}d)</option>`).join("");
+      if (prevVal) sel.value = prevVal;
+
+      document.getElementById("empTableBody").innerHTML = emps.map(e =>
+        `<tr><td><strong>${e.emp_code}</strong></td><td>${e.name}</td><td>${e.department}</td><td><strong>${e.leave_balance} days</strong></td></tr>`
+      ).join("");
+
+      const pending = reqs.filter(r => r.status === "Pending");
+      const approved = reqs.filter(r => r.status === "Approved");
+      const rejected = reqs.filter(r => r.status === "Rejected");
+
+      document.getElementById("kpiTotal").textContent = reqs.length;
+      document.getElementById("kpiPending").textContent = pending.length;
+      document.getElementById("kpiApproved").textContent = approved.length;
+      document.getElementById("kpiRejected").textContent = rejected.length;
+      document.getElementById("pendingPill").textContent = pending.length + " Pending";
+
+      const pCont = document.getElementById("pendingContainer");
+      if (pending.length === 0) {
+        pCont.innerHTML = '<div class="empty">No pending leave requests. Submit a leave request above to review it here.</div>';
+      } else {
+        pCont.innerHTML = `<table><thead><tr><th>Req ID</th><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Decision</th></tr></thead><tbody>` +
+          pending.map(r => `<tr>
+            <td>#${r.id}</td>
+            <td><strong>${r.employee_name}</strong> (${r.emp_code})</td>
+            <td>${r.leave_type}</td>
+            <td>${r.start_date} to ${r.end_date}</td>
+            <td>${r.days}</td>
+            <td>${r.reason}</td>
+            <td><div class="actions">
+              <input type="text" class="remark-box" id="rem-${r.id}" placeholder="Remark" />
+              <button class="btn btn-approve" id="app-${r.id}" onclick="decide(${r.id}, 'Approved')">Approve</button>
+              <button class="btn btn-reject" id="rej-${r.id}" onclick="decide(${r.id}, 'Rejected')">Reject</button>
+            </div></td>
+          </tr>`).join("") + `</tbody></table>`;
+      }
+
+      const aCont = document.getElementById("allContainer");
+      if (reqs.length === 0) {
+        aCont.innerHTML = '<div class="empty">No leave requests recorded yet.</div>';
+      } else {
+        aCont.innerHTML = `<table><thead><tr><th>Req ID</th><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Status</th><th>Remark</th></tr></thead><tbody>` +
+          reqs.map(r => `<tr>
+            <td>#${r.id}</td>
+            <td><strong>${r.employee_name}</strong> (${r.emp_code})</td>
+            <td>${r.leave_type}</td>
+            <td>${r.start_date} to ${r.end_date}</td>
+            <td>${r.days}</td>
+            <td>${r.reason}</td>
+            <td><span class="badge badge-${r.status}">${r.status}</span></td>
+            <td>${r.reviewer_remark || "—"}</td>
+          </tr>`).join("") + `</tbody></table>`;
+      }
+    }
+
+    document.getElementById("leaveForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        employee_id: document.getElementById("employee_id").value,
+        leave_type: document.getElementById("leave_type").value,
+        start_date: document.getElementById("start_date").value,
+        end_date: document.getElementById("end_date").value,
+        reason: document.getElementById("reason").value
+      };
+      const res = await fetch("/api/leave/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.message, true);
+      showAlert(`Leave request #${data.request.id} submitted for ${data.request.employee_name} (Pending).`);
+      document.getElementById("reason").value = "";
+      await loadState();
+    });
+
+    async function decide(id, action) {
+      const remark = document.getElementById("rem-" + id).value;
+      const res = await fetch("/api/leave/decide", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ request_id: id, action, remark })
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.message, true);
+      showAlert(`Request #${id} for ${data.decision.employee_name} marked as ${action}.`);
+      await loadState();
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
